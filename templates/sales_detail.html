@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sales Details | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header sales-detail-header">
+    <div>
+        <span class="page-eyebrow">TRANSACTION MANAGEMENT</span>
+        <h2 class="page-title">Sales Transaction Detail</h2>
+        <p class="page-subtitle">
+            Detailed information about transaction {{ transaction[0] }}.
+        </p>
+    </div>
+
+    <a href="{{ url_for('sales') }}" class="btn btn-outline-brown sales-detail-back-btn">
+        <i data-lucide="arrow-left"></i>
+        Back to Sales
+    </a>
+</div>
+
+<!-- TRANSACTION INFORMATION -->
+<div class="sales-detail-info-card">
+
+    <div class="sales-detail-heading">
+        <div class="sales-detail-icon">
+            <i data-lucide="receipt"></i>
+        </div>
+        <div>
+            <h5>Transaction Information</h5>
+            <p>Sales transaction overview</p>
+        </div>
+    </div>
+
+    <div class="sales-detail-info-grid">
+
+        <!-- TRANSACTION ID -->
+        <div class="sales-detail-info-item">
+            <span>Transaction ID</span>
+            <strong>{{ transaction[0] }}</strong>
+        </div>
+
+        <!-- DATE -->
+        <div class="sales-detail-info-item">
+            <span>Date</span>
+            <strong>{{ transaction[1] }}</strong>
+        </div>
+
+        <!-- CUSTOMER -->
+        <div class="sales-detail-info-item">
+            <span>Customer</span>
+
+            <strong>{{ transaction[2] or '-' }}</strong>
+
+            <p class="sales-detail-customer-phone">
+                <i data-lucide="phone"></i>
+                {{ transaction[7] or 'No phone number' }}
+            </p>
+
+            <p class="sales-detail-customer-address">
+                <i data-lucide="map-pin"></i>
+                {{ transaction[8] or 'No address' }}
+            </p>
+        </div>
+
+        <!-- EMPLOYEE -->
+        <div class="sales-detail-info-item">
+            <span>Employee</span>
+            <strong>{{ transaction[3] or '-' }}</strong>
+        </div>
+
+        <!-- PAYMENT METHOD -->
+        <div class="sales-detail-info-item">
+            <span>Payment Method</span>
+            <strong>{{ transaction[4] or '-' }}</strong>
+        </div>
+
+        <!-- PAYMENT STATUS -->
+        <div class="sales-detail-info-item">
+            <span>Payment Status</span>
+            <strong>
+                <span class="sales-payment-status">
+                    {{ transaction[5] or '-' }}
+                </span>
+            </strong>
+        </div>
+
+    </div>
+</div>
+
+<!-- PRODUCT DETAILS -->
+<div class="sales-detail-table-card">
+
+    <div class="sales-detail-table-heading">
+        <div>
+            <h5>Product Details</h5>
+            <p>List of products included in this transaction.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-custom sales-detail-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for detail in details %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ detail[0] }}</td>
+                    <td>{{ detail[1] }}</td>
+
+                    <td>
+                       Rp {{ "{:,.0f}".format((detail[2] or 0)|float).replace(",", ".") }}
+                    </td>
+
+                    <td>{{ detail[3] }}</td>
+
+                    <td class="sales-detail-subtotal">
+                        Rp {{ "{:,.0f}".format((detail[4] or 0)|float).replace(",", ".") }}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="sales-detail-empty">
+                        <i data-lucide="inbox"></i>
+                        <p>No product details available.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="5">Total Transaction</th>
+                    <th>
+                        Rp {{ "{:,.0f}".format((transaction[6] or 0)|float).replace(",", ".") }}
+                    </th>
+                </tr>
+            </tfoot>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

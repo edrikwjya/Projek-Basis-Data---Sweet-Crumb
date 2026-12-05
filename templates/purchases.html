@@ -1,0 +1,523 @@
+
+{% extends "base.html" %}
+
+{% block title %}Purchases | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header purchases-header">
+    <div>
+        <div class="page-eyebrow">TRANSACTION MANAGEMENT</div>
+        <h1 class="page-title">Purchase Management</h1>
+        <p class="page-subtitle">
+            Manage purchase transactions of Sweet Crumb Pastry.
+        </p>
+    </div>
+
+    <button class="btn btn-brown product-add-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#addPurchaseModal">
+        <i data-lucide="plus"></i>
+        Add New Purchase
+    </button>
+</div>
+
+<!-- PURCHASE SUMMARY -->
+<div class="product-summary purchases-summary">
+    <div class="product-summary-info">
+        <div class="product-summary-icon">
+            <i data-lucide="shopping-bag"></i>
+        </div>
+
+        <div>
+            <span>Total Purchases</span>
+            <h3>{{ purchases|length }}</h3>
+        </div>
+    </div>
+
+    <span class="product-summary-caption">
+        Recorded purchase transactions
+    </span>
+</div>
+
+<!-- PURCHASE TABLE -->
+<div class="content-card purchases-table-card">
+
+    <div class="purchases-filter">
+        <div class="purchases-search-wrapper">
+            <i data-lucide="search"></i>
+            <input type="text"
+                   class="form-control"
+                   id="searchPurchases"
+                   placeholder="Search purchase transactions...">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-custom purchases-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Purchase ID</th>
+                    <th>Date</th>
+                    <th>Supplier</th>
+                    <th>Employee</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for purchase in purchases %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <span class="product-id">
+                            {{ purchase[0] }}
+                        </span>
+                    </td>
+
+                    <td>{{ purchase[1] }}</td>
+                    <td>{{ purchase[2] or '-' }}</td>
+                    <td>{{ purchase[3] or '-' }}</td>
+
+                    <td>
+                        <span class="product-price">
+                            Rp {{ "{:,.0f}".format(purchase[4]).replace(",", ".") }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('purchase_detail', id_pembelian=purchase[0]) }}"
+                               class="btn btn-sm btn-outline-brown">
+                                Detail
+                            </a>
+
+                            <a href="{{ url_for('edit_purchase', id_pembelian=purchase[0]) }}"
+                               class="btn btn-sm btn-outline-brown">
+                                Edit
+                            </a>
+
+                            <form action="{{ url_for('delete_purchase', id_pembelian=purchase[0]) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this purchase?');">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center empty-purchase">
+                        <i data-lucide="inbox"></i>
+                        <p>No purchase transactions available.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+
+<!-- ADD PURCHASE MODAL -->
+<div class="modal fade" id="addPurchaseModal" tabindex="-1">
+
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Purchase</h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form action="{{ url_for('add_purchase') }}"
+                      method="POST"
+                      id="addPurchaseForm">
+
+                    <!-- SUPPLIER -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Supplier
+                        </label>
+
+                        <select class="form-select"
+                                name="id_supplier"
+                                id="supplierSelect"
+                                required>
+
+                            <option value="">Select Supplier</option>
+
+                            {% for supplier in suppliers %}
+                            <option value="{{ supplier[0] }}">
+                                {{ supplier[1] }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+
+                    <!-- EMPLOYEE -->
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Employee
+                        </label>
+
+                        <select class="form-select"
+                                name="id_karyawan"
+                                required>
+
+                            <option value="">Select Employee</option>
+
+                            {% for employee in employees %}
+                            <option value="{{ employee[0] }}">
+                                {{ employee[1] }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <hr>
+
+                    <!-- PURCHASE DETAILS HEADER -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h6 class="mb-0">
+                            Purchase Details
+                        </h6>
+
+                        <button type="button"
+                                class="btn btn-sm btn-brown"
+                                id="addMaterialButton">
+                            <i data-lucide="plus"></i>
+                            Add Material
+                        </button>
+
+                    </div>
+
+                    <!-- MATERIAL ROWS -->
+                    <div id="materialContainer">
+
+                        <div class="material-row border rounded p-3 mb-3">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-5">
+
+                                    <label class="form-label">
+                                        Raw Material
+                                    </label>
+
+                                    <select class="form-select material-select"
+                                            name="id_bahan[]"
+                                            required
+                                            disabled>
+
+                                        <option value="">
+                                            Select supplier first
+                                        </option>
+
+                                        {% for material in materials %}
+                                        <option value="{{ material[0] }}"
+                                                data-supplier="{{ material[4] }}"
+                                                data-price="{{ material[3] }}">
+                                            {{ material[1] }} ({{ material[2] }})
+                                        </option>
+                                        {% endfor %}
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-md-3">
+
+                                    <label class="form-label">
+                                        Quantity
+                                    </label>
+
+                                    <input type="number"
+                                           class="form-control"
+                                           name="jumlah[]"
+                                           min="1"
+                                           placeholder="Quantity"
+                                           required>
+
+                                </div>
+
+                                <div class="col-md-3">
+
+                                    <label class="form-label">
+                                        Purchase Price
+                                    </label>
+
+                                    <input type="number"
+                                           class="form-control price-input"
+                                           name="harga_satuan[]"
+                                           min="1"
+                                           step="0.01"
+                                           placeholder="Price"
+                                           required>
+
+                                </div>
+
+                                <div class="col-md-1 d-flex align-items-end">
+
+                                    <button type="button"
+                                            class="btn btn-danger remove-material"
+                                            disabled>
+                                        X
+                                    </button>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted">
+                        Select a supplier first. You can add multiple raw materials
+                        from the same supplier in one purchase transaction.
+                    </small>
+
+                    <!-- FORM BUTTONS -->
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="button"
+                                class="btn btn-outline-brown"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-brown">
+                            Save Purchase
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- PURCHASE SEARCH & MATERIAL SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ==============================
+    // SEARCH PURCHASES
+    // ==============================
+
+    const searchInput = document.getElementById("searchPurchases");
+
+    searchInput.addEventListener("input", function () {
+
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll(".purchases-table tbody tr");
+
+        rows.forEach(row => {
+
+            row.style.display = row.textContent.toLowerCase().includes(keyword)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+
+    // ==============================
+    // SUPPLIER & MATERIAL MANAGEMENT
+    // ==============================
+
+    const supplierSelect = document.getElementById("supplierSelect");
+    const materialContainer = document.getElementById("materialContainer");
+    const addMaterialButton = document.getElementById("addMaterialButton");
+
+    // Store original material options
+    const originalOptions = Array.from(
+        materialContainer.querySelector(".material-select").options
+    )
+    .filter(option => option.dataset.supplier)
+    .map(option => option.cloneNode(true));
+
+
+    // ==============================
+    // FILTER MATERIALS BY SUPPLIER
+    // ==============================
+
+    function filterMaterialSelect(select) {
+
+        const supplier = supplierSelect.value;
+
+        select.innerHTML = "";
+
+        const defaultOption = document.createElement("option");
+
+        defaultOption.value = "";
+        defaultOption.textContent = supplier
+            ? "Select Raw Material"
+            : "Select supplier first";
+
+        select.appendChild(defaultOption);
+
+        originalOptions.forEach(option => {
+
+            if (option.dataset.supplier === supplier) {
+                select.appendChild(option.cloneNode(true));
+            }
+
+        });
+
+        select.disabled = !supplier;
+
+    }
+
+
+    // ==============================
+    // UPDATE REMOVE BUTTONS
+    // ==============================
+
+    function updateRemoveButtons() {
+
+        const rows = materialContainer.querySelectorAll(".material-row");
+
+        rows.forEach(row => {
+
+            row.querySelector(".remove-material").disabled =
+                rows.length === 1;
+
+        });
+
+    }
+
+
+    // ==============================
+    // SUPPLIER CHANGE
+    // ==============================
+
+    supplierSelect.addEventListener("change", function () {
+
+        materialContainer.querySelectorAll(".material-row").forEach(row => {
+
+            const select = row.querySelector(".material-select");
+            const priceInput = row.querySelector(".price-input");
+
+            filterMaterialSelect(select);
+
+            priceInput.value = "";
+
+        });
+
+    });
+
+
+    // ==============================
+    // ADD MATERIAL ROW
+    // ==============================
+
+    addMaterialButton.addEventListener("click", function () {
+
+        const firstRow = materialContainer.querySelector(".material-row");
+        const newRow = firstRow.cloneNode(true);
+
+        newRow.querySelector(".material-select").value = "";
+        newRow.querySelector(".material-select").disabled =
+            !supplierSelect.value;
+
+        newRow.querySelectorAll("input").forEach(input => {
+            input.value = "";
+        });
+
+        // Apply current supplier filter
+        filterMaterialSelect(
+            newRow.querySelector(".material-select")
+        );
+
+        materialContainer.appendChild(newRow);
+
+        updateRemoveButtons();
+
+    });
+
+
+    // ==============================
+    // REMOVE MATERIAL ROW
+    // ==============================
+
+    materialContainer.addEventListener("click", function (event) {
+
+        if (event.target.classList.contains("remove-material")) {
+
+            const rows = materialContainer.querySelectorAll(".material-row");
+
+            if (rows.length > 1) {
+
+                event.target.closest(".material-row").remove();
+
+                updateRemoveButtons();
+
+            }
+
+        }
+
+    });
+
+
+    // ==============================
+    // AUTO-FILL PURCHASE PRICE
+    // ==============================
+
+    materialContainer.addEventListener("change", function (event) {
+
+        if (event.target.classList.contains("material-select")) {
+
+            const selectedOption =
+                event.target.options[event.target.selectedIndex];
+
+            const row = event.target.closest(".material-row");
+            const priceInput = row.querySelector(".price-input");
+
+            priceInput.value = selectedOption.dataset.price || "";
+
+        }
+
+    });
+
+
+    // ==============================
+    // INITIALIZE
+    // ==============================
+
+    updateRemoveButtons();
+
+});
+</script>
+
+{% endblock %}

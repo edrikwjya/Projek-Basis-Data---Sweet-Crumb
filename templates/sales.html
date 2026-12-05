@@ -1,0 +1,741 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sales | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header sales-header">
+    <div>
+        <div class="page-eyebrow">TRANSACTION MANAGEMENT</div>
+        <h1 class="page-title">Sales Management</h1>
+        <p class="page-subtitle">
+            Manage sales transactions of Sweet Crumb Pastry.
+        </p>
+    </div>
+
+    <button class="btn btn-brown product-add-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#addSaleModal">
+        <i data-lucide="plus"></i>
+        Add New Sale
+    </button>
+</div>
+
+
+<!-- SALES SUMMARY -->
+<div class="product-summary sales-summary">
+    <div class="product-summary-info">
+        <div class="product-summary-icon">
+            <i data-lucide="shopping-cart"></i>
+        </div>
+        <div>
+            <span>Total Transactions</span>
+            <h3>{{ sales|length }}</h3>
+        </div>
+    </div>
+    <span class="product-summary-caption">Recorded transactions</span>
+</div>
+
+
+<!-- SALES TABLE -->
+<div class="content-card sales-table-card">
+
+    <!-- SEARCH AND DATE FILTER -->
+    <div class="sales-filter">
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="filter-label">Search Transactions</label>
+                <div class="sales-search-wrapper">
+                    <i data-lucide="search"></i>
+                    <input type="text"
+                           id="searchSales"
+                           class="form-control"
+                           placeholder="Search transaction, customer, employee...">
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <label class="filter-label">Start Date</label>
+                <input type="date" id="dateFrom" class="form-control">
+            </div>
+
+            <div class="col-md-3">
+                <label class="filter-label">End Date</label>
+                <input type="date" id="dateTo" class="form-control">
+            </div>
+
+            <div class="col-md-2">
+                <label class="filter-label">&nbsp;</label>
+                <button type="button"
+                        id="resetSalesFilter"
+                        class="btn btn-outline-brown sales-reset-btn">
+                    Reset
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table class="table table-hover table-custom sales-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Transaction ID</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Employee</th>
+                    <th>Payment Method</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for sale in sales %}
+                <tr data-date="{{ sale[1].strftime('%Y-%m-%d') if sale[1] else '' }}">
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <span class="product-id">{{ sale[0] }}</span>
+                    </td>
+
+                    <td>{{ sale[1] }}</td>
+                    <td>{{ sale[2] or '-' }}</td>
+                    <td>{{ sale[3] or '-' }}</td>
+                    <td>{{ sale[4] }}</td>
+
+                    <td class="product-price">
+                        Rp {{ "{:,.0f}".format(sale[5]).replace(",", ".") }}
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for('sales_detail', id_penjualan=sale[0]) }}"
+                               class="btn btn-sm btn-outline-brown">
+                                Detail
+                            </a>
+
+                            <a href="{{ url_for('edit_sale', id_penjualan=sale[0]) }}"
+                               class="btn btn-sm btn-outline-brown">
+                                Edit
+                            </a>
+
+                            <form action="{{ url_for('delete_sale', id_penjualan=sale[0]) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this transaction?')">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-5">
+                        No sales transactions available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+
+<!-- ADD SALE MODAL -->
+<div class="modal fade" id="addSaleModal" tabindex="-1">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Add New Sale</h5>
+                    <p class="modal-subtitle">
+                        Enter the details of your sales transaction.
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form action="{{ url_for('add_sale') }}"
+                      method="POST"
+                      id="addSaleForm">
+
+                    <!-- CUSTOMER -->
+                    <div class="mb-3">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0">Customer</label>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-brown"
+                                    id="openAddCustomer">
+                                <i data-lucide="user-plus"></i>
+                                Add New Customer
+                            </button>
+                        </div>
+
+                        <select class="form-select"
+                                name="id_pelanggan"
+                                id="customerSelect"
+                                required>
+
+                            <option value="">Select Customer</option>
+
+                            {% for customer in customers %}
+                            <option value="{{ customer[0] }}">
+                                {{ customer[1] }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+
+                    <!-- EMPLOYEE -->
+                    <div class="mb-3">
+                        <label class="form-label">Employee</label>
+
+                        <select class="form-select"
+                                name="id_karyawan"
+                                required>
+
+                            <option value="">Select Employee</option>
+
+                            {% for employee in employees %}
+                            <option value="{{ employee[0] }}">
+                                {{ employee[1] }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+
+                    <!-- PRODUCT DETAILS -->
+                    <div class="mb-3">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <label class="form-label mb-0">Product Details</label>
+                                <small class="text-muted d-block">
+                                    Add one or more products to this transaction.
+                                </small>
+                            </div>
+
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-brown"
+                                    id="addSaleItem">
+                                <i data-lucide="plus"></i>
+                                Add Product
+                            </button>
+                        </div>
+
+
+                        <!-- PRODUCT ROWS -->
+                        <div id="saleItemsContainer">
+
+                            <div class="sale-item-row border rounded-3 p-3 mb-3">
+
+                                <div class="row g-3 align-items-end">
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">Product</label>
+
+                                        <select class="form-select sale-product"
+                                                name="id_produk[]"
+                                                required>
+
+                                            <option value="">Select Product</option>
+
+                                            {% for product in products %}
+                                            <option value="{{ product[0] }}"
+                                                    data-price="{{ product[2] }}"
+                                                    data-stock="{{ product[3] }}">
+                                                {{ product[1] }} —
+                                                Rp {{ "{:,.0f}".format(product[2]).replace(",", ".") }}
+                                                (Stock: {{ product[3] }})
+                                            </option>
+                                            {% endfor %}
+
+                                        </select>
+                                    </div>
+
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Quantity</label>
+
+                                        <input type="number"
+                                               class="form-control sale-quantity"
+                                               name="jumlah[]"
+                                               min="1"
+                                               placeholder="Quantity"
+                                               required>
+                                    </div>
+
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Subtotal</label>
+
+                                        <div class="sale-subtotal fw-semibold">
+                                            Rp 0
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="d-flex justify-content-end mt-2">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger remove-sale-item"
+                                            disabled>
+                                        <i data-lucide="trash-2"></i>
+                                        Remove
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TOTAL -->
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+                        <span class="fw-semibold">Total Transaction</span>
+                        <h5 class="fw-bold mb-0" id="saleGrandTotal">
+                            Rp 0
+                        </h5>
+                    </div>
+
+
+                    <!-- PAYMENT METHOD -->
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+
+                        <select class="form-select"
+                                name="metode_bayar"
+                                required>
+
+                            <option value="">Select Payment Method</option>
+                            <option value="Tunai">Tunai</option>
+                            <option value="QRIS">QRIS</option>
+                            <option value="Transfer">Transfer</option>
+
+                        </select>
+                    </div>
+
+
+                    <!-- BUTTONS -->
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="button"
+                                class="btn btn-outline-brown"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-brown">
+                            Save Transaction
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADD CUSTOMER MODAL -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Add New Customer</h5>
+                    <p class="modal-subtitle">
+                        Enter the new customer's information.
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="addCustomerForm">
+
+                    <div class="mb-3">
+                        <label class="form-label">Customer Name</label>
+                        <input type="text"
+                               class="form-control"
+                               name="nama_pelanggan"
+                               placeholder="Enter customer name"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text"
+                               class="form-control"
+                               name="no_hp"
+                               placeholder="Enter phone number"
+                               maxlength="20">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control"
+                                  name="alamat"
+                                  rows="3"
+                                  placeholder="Enter customer address"
+                                  maxlength="255"></textarea>
+                    </div>
+
+                    <div id="customerError"
+                         class="alert alert-danger d-none"
+                         role="alert">
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="button"
+                                class="btn btn-outline-brown"
+                                id="cancelAddCustomer">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-brown"
+                                id="saveCustomerBtn">
+                            Save Customer
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- PRODUCT ROW TEMPLATE -->
+<template id="saleItemTemplate">
+
+    <div class="sale-item-row border rounded-3 p-3 mb-3">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-6">
+                <label class="form-label">Product</label>
+
+                <select class="form-select sale-product"
+                        name="id_produk[]"
+                        required>
+
+                    <option value="">Select Product</option>
+
+                    {% for product in products %}
+                    <option value="{{ product[0] }}"
+                            data-price="{{ product[2] }}"
+                            data-stock="{{ product[3] }}">
+                        {{ product[1] }} —
+                        Rp {{ "{:,.0f}".format(product[2]).replace(",", ".") }}
+                        (Stock: {{ product[3] }})
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="col-md-3">
+                <label class="form-label">Quantity</label>
+
+                <input type="number"
+                       class="form-control sale-quantity"
+                       name="jumlah[]"
+                       min="1"
+                       placeholder="Quantity"
+                       required>
+            </div>
+
+
+            <div class="col-md-3">
+                <label class="form-label">Subtotal</label>
+
+                <div class="sale-subtotal fw-semibold">
+                    Rp 0
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="d-flex justify-content-end mt-2">
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger remove-sale-item">
+                <i data-lucide="trash-2"></i>
+                Remove
+            </button>
+        </div>
+
+    </div>
+
+</template>
+
+
+<!-- SEARCH, FILTER, AND FORM SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================
+    // SEARCH AND DATE FILTER
+    // =====================================
+
+    const searchSales = document.getElementById("searchSales");
+    const dateFrom = document.getElementById("dateFrom");
+    const dateTo = document.getElementById("dateTo");
+    const resetSalesFilter = document.getElementById("resetSalesFilter");
+
+    function filterSales() {
+        const keyword = searchSales.value.toLowerCase().trim();
+        const startDate = dateFrom.value;
+        const endDate = dateTo.value;
+
+        const rows = document.querySelectorAll(".sales-table tbody tr[data-date]");
+
+        rows.forEach(function (row) {
+            const rowText = row.textContent.toLowerCase();
+            const rowDate = row.dataset.date;
+
+            const matchesSearch = rowText.includes(keyword);
+            const matchesStartDate = !startDate || rowDate >= startDate;
+            const matchesEndDate = !endDate || rowDate <= endDate;
+
+            row.style.display =
+                matchesSearch && matchesStartDate && matchesEndDate
+                ? ""
+                : "none";
+        });
+    }
+
+    searchSales.addEventListener("input", filterSales);
+    dateFrom.addEventListener("change", filterSales);
+    dateTo.addEventListener("change", filterSales);
+
+    resetSalesFilter.addEventListener("click", function () {
+        searchSales.value = "";
+        dateFrom.value = "";
+        dateTo.value = "";
+        filterSales();
+    });
+
+
+    // =====================================
+    // MULTIPLE PRODUCT ROWS
+    // =====================================
+
+    const saleItemsContainer = document.getElementById("saleItemsContainer");
+    const saleItemTemplate = document.getElementById("saleItemTemplate");
+    const addSaleItemButton = document.getElementById("addSaleItem");
+    const saleGrandTotal = document.getElementById("saleGrandTotal");
+
+    function formatRupiah(value) {
+        return "Rp " + Number(value).toLocaleString("id-ID");
+    }
+
+    function updateSaleTotal() {
+        let grandTotal = 0;
+
+        const rows = saleItemsContainer.querySelectorAll(".sale-item-row");
+
+        rows.forEach(function (row) {
+            const productSelect = row.querySelector(".sale-product");
+            const quantityInput = row.querySelector(".sale-quantity");
+            const subtotalElement = row.querySelector(".sale-subtotal");
+
+            const selectedOption = productSelect.selectedOptions[0];
+            const price = Number(selectedOption?.dataset.price || 0);
+            const quantity = Number(quantityInput.value || 0);
+
+            const subtotal = price * quantity;
+
+            subtotalElement.textContent = formatRupiah(subtotal);
+            grandTotal += subtotal;
+        });
+
+        saleGrandTotal.textContent = formatRupiah(grandTotal);
+
+        updateRemoveButtons();
+    }
+
+    function updateRemoveButtons() {
+        const rows = saleItemsContainer.querySelectorAll(".sale-item-row");
+
+        rows.forEach(function (row) {
+            const removeButton = row.querySelector(".remove-sale-item");
+            removeButton.disabled = rows.length === 1;
+        });
+    }
+
+    function addProductRow() {
+        const newRow = saleItemTemplate.content.cloneNode(true);
+        saleItemsContainer.appendChild(newRow);
+        updateSaleTotal();
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+
+    addSaleItemButton.addEventListener("click", addProductRow);
+
+    saleItemsContainer.addEventListener("change", function (event) {
+        if (event.target.classList.contains("sale-product")) {
+            updateSaleTotal();
+        }
+    });
+
+    saleItemsContainer.addEventListener("input", function (event) {
+        if (event.target.classList.contains("sale-quantity")) {
+            updateSaleTotal();
+        }
+    });
+
+    saleItemsContainer.addEventListener("click", function (event) {
+        const removeButton = event.target.closest(".remove-sale-item");
+
+        if (removeButton) {
+            const row = removeButton.closest(".sale-item-row");
+            row.remove();
+            updateSaleTotal();
+        }
+    });
+
+    updateSaleTotal();
+
+
+    // =====================================
+    // ADD CUSTOMER MODAL
+    // =====================================
+
+    const saleModalElement = document.getElementById("addSaleModal");
+    const customerModalElement = document.getElementById("addCustomerModal");
+
+    const saleModal = bootstrap.Modal.getOrCreateInstance(saleModalElement);
+    const customerModal = bootstrap.Modal.getOrCreateInstance(customerModalElement);
+
+    const openAddCustomer = document.getElementById("openAddCustomer");
+    const cancelAddCustomer = document.getElementById("cancelAddCustomer");
+    const addCustomerForm = document.getElementById("addCustomerForm");
+    const customerSelect = document.getElementById("customerSelect");
+    const customerError = document.getElementById("customerError");
+    const saveCustomerBtn = document.getElementById("saveCustomerBtn");
+
+    let returnToSaleModal = false;
+
+    openAddCustomer.addEventListener("click", function () {
+        returnToSaleModal = true;
+        saleModal.hide();
+
+        addCustomerForm.reset();
+        customerError.classList.add("d-none");
+
+        customerModal.show();
+    });
+
+    cancelAddCustomer.addEventListener("click", function () {
+        customerModal.hide();
+    });
+
+    customerModalElement.addEventListener("hidden.bs.modal", function () {
+        if (returnToSaleModal) {
+            saleModal.show();
+        }
+    });
+
+    addCustomerForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        customerError.classList.add("d-none");
+        saveCustomerBtn.disabled = true;
+        saveCustomerBtn.textContent = "Saving...";
+
+        try {
+            const response = await fetch("{{ url_for('add_customer') }}", {
+                method: "POST",
+                body: new FormData(addCustomerForm)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Failed to save customer.");
+            }
+
+            const newOption = document.createElement("option");
+            newOption.value = result.id_pelanggan;
+            newOption.textContent = result.nama_pelanggan;
+
+            customerSelect.appendChild(newOption);
+            customerSelect.value = result.id_pelanggan;
+
+            addCustomerForm.reset();
+
+            returnToSaleModal = true;
+            customerModal.hide();
+
+        } catch (error) {
+            customerError.textContent = error.message;
+            customerError.classList.remove("d-none");
+
+        } finally {
+            saveCustomerBtn.disabled = false;
+            saveCustomerBtn.textContent = "Save Customer";
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

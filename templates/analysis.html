@@ -1,0 +1,433 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Analysis | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header analysis-header">
+    <div>
+        <span class="page-eyebrow">BUSINESS INSIGHTS</span>
+        <h2 class="page-title">Data Analysis</h2>
+        <p class="page-subtitle">
+            Sales performance analysis of Sweet Crumb Pastry.
+        </p>
+    </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="analysis-summary-grid">
+
+    <div class="analysis-summary-card">
+        <div class="analysis-summary-icon">
+            <i data-lucide="wallet"></i>
+        </div>
+        <div class="analysis-summary-info">
+            <span>Total Revenue</span>
+            <h3>Rp {{ "{:,.0f}".format(total_revenue).replace(",", ".") }}</h3>
+            <p>Total sales revenue</p>
+        </div>
+    </div>
+
+    <div class="analysis-summary-card">
+        <div class="analysis-summary-icon">
+            <i data-lucide="receipt"></i>
+        </div>
+        <div class="analysis-summary-info">
+            <span>Total Transactions</span>
+            <h3>{{ total_transactions }}</h3>
+            <p>Recorded transactions</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- SALES CHARTS -->
+<div class="analysis-section-heading">
+    <div>
+        <span class="page-eyebrow">SALES PERFORMANCE</span>
+        <h3>Sales Overview</h3>
+        <p>Explore sales trends and product performance.</p>
+    </div>
+</div>
+
+<div class="analysis-chart-grid">
+
+    <!-- BEST SELLING CHART -->
+    <div class="analysis-card">
+        <div class="analysis-card-heading">
+            <div>
+                <h5>Best-Selling Products</h5>
+                <p>Products with the highest sales quantity.</p>
+            </div>
+            <div class="analysis-heading-icon">
+                <i data-lucide="chart-bar"></i>
+            </div>
+        </div>
+
+        <div class="analysis-chart-container">
+            <canvas id="bestSellingChart"></canvas>
+        </div>
+    </div>
+
+    <!-- DAILY SALES CHART -->
+    <div class="analysis-card">
+        <div class="analysis-card-heading">
+            <div>
+                <h5>Daily Sales</h5>
+                <p>Daily revenue performance.</p>
+            </div>
+            <div class="analysis-heading-icon">
+                <i data-lucide="chart-column"></i>
+            </div>
+        </div>
+
+        <div class="analysis-chart-container">
+            <canvas id="dailySalesChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- SALES TABLES -->
+<div class="analysis-table-grid">
+
+    <div class="analysis-card analysis-table-card">
+        <div class="analysis-card-heading">
+            <div>
+                <h5>Best-Selling Products</h5>
+                <p>Product sales summary.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom analysis-table mb-0">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Product Name</th>
+                        <th>Total Sold</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in best_selling_products %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ product[0] }}</td>
+                        <td>{{ product[1] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="analysis-empty">
+                            No product sales data available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="analysis-card analysis-table-card">
+        <div class="analysis-card-heading">
+            <div>
+                <h5>Daily Sales Records</h5>
+                <p>Revenue recorded by date.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-custom analysis-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Total Sales</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in daily_sales %}
+                    <tr>
+                        <td>{{ sale[0] }}</td>
+                        <td class="analysis-table-price">
+                            Rp {{ "{:,.0f}".format(sale[1]).replace(",", ".") }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="analysis-empty">
+                            No sales data available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- PAYMENT ANALYSIS -->
+<div class="analysis-section-heading payment-section-heading">
+    <div>
+        <span class="page-eyebrow">PAYMENT INSIGHTS</span>
+        <h3>Payment Analysis</h3>
+        <p>Understand how customers complete their payments.</p>
+    </div>
+</div>
+
+<div class="analysis-card payment-chart-card">
+
+    <div class="analysis-card-heading">
+        <div>
+            <h5>Payment Method Analysis</h5>
+            <p>Transaction distribution by payment method.</p>
+        </div>
+        <div class="analysis-heading-icon">
+            <i data-lucide="chart-pie"></i>
+        </div>
+    </div>
+
+    <div class="payment-chart-container">
+        <canvas id="paymentMethodChart"></canvas>
+    </div>
+
+</div>
+
+<!-- PAYMENT TABLE -->
+<div class="analysis-card analysis-table-card payment-table-card">
+
+    <div class="analysis-card-heading">
+        <div>
+            <h5>Payment Method Details</h5>
+            <p>Transaction count for each payment method.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom analysis-table mb-0">
+            <thead>
+                <tr>
+                    <th>Payment Method</th>
+                    <th>Total Transactions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in payment_methods %}
+                <tr>
+                    <td>{{ payment[0] }}</td>
+                    <td>{{ payment[1] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="analysis-empty">
+                        No payment data available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+<!-- CHART.JS LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    // ==============================
+    // DAILY SALES CHART
+    // ==============================
+
+    const dailySalesLabels = [
+        {% for sale in daily_sales %}
+            {{ sale[0].strftime('%d %b %Y') | tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const dailySalesData = [
+        {% for sale in daily_sales %}
+            {{ sale[1] }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const dailySalesCtx = document.getElementById('dailySalesChart');
+
+    new Chart(dailySalesCtx, {
+        type: 'bar',
+
+        data: {
+            labels: dailySalesLabels,
+
+            datasets: [{
+                label: 'Daily Revenue (Rp)',
+                data: dailySalesData,
+                backgroundColor: '#a87952',
+                borderColor: '#6b422d',
+                borderWidth: 1,
+                borderRadius: 8,
+                barThickness: 55
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: true
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Rp ' + context.raw.toLocaleString('id-ID');
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        callback: function(value) {
+                            return 'Rp ' + value.toLocaleString('id-ID');
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+
+    // ==============================
+    // BEST-SELLING PRODUCTS CHART
+    // ==============================
+
+    const productLabels = [
+        {% for product in best_selling_products %}
+            {{ product[0] | tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const productSalesData = [
+        {% for product in best_selling_products %}
+            {{ product[1] }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const productCtx = document.getElementById('bestSellingChart');
+
+    new Chart(productCtx, {
+        type: 'bar',
+
+        data: {
+            labels: productLabels,
+
+            datasets: [{
+                label: 'Quantity Sold',
+                data: productSalesData,
+                backgroundColor: '#c69a72',
+                borderColor: '#6b422d',
+                borderWidth: 1,
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            indexAxis: 'y',
+
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+
+
+    // ==============================
+    // PAYMENT METHODS CHART
+    // ==============================
+
+    const paymentLabels = [
+        {% for payment in payment_methods %}
+            {{ payment[0] | tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const paymentData = [
+        {% for payment in payment_methods %}
+            {{ payment[1] }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const paymentCtx = document.getElementById('paymentMethodChart');
+
+    new Chart(paymentCtx, {
+        type: 'doughnut',
+
+        data: {
+            labels: paymentLabels,
+
+            datasets: [{
+                label: 'Total Transactions',
+                data: paymentData,
+
+                backgroundColor: [
+                    '#a87952',
+                    '#c69a72',
+                    '#e5c9a8',
+                    '#6b422d',
+                    '#d8b08c'
+                ],
+
+                borderColor: '#fffdf9',
+                borderWidth: 3
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.raw + ' transactions';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+{% endblock %}

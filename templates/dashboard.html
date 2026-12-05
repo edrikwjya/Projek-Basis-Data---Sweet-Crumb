@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- DASHBOARD HEADER -->
+<div class="dashboard-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="page-title mt-2">Dashboard Overview</h1>
+        <p class="page-subtitle">
+            Welcome back! Here's what's happening in your bakery today.
+        </p>
+    </div>
+
+    <div class="date-badge">
+        BAKERY MANAGEMENT SYSTEM
+    </div>
+</div>
+
+
+<!-- STATISTICS -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-4">
+        <div class="stat-card dashboard-stat">
+            <div class="stat-top">
+                <div>
+                    <span class="stat-label">Total Products</span>
+                    <div class="stat-value">{{ total_produk }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i data-lucide="cake-slice"></i>
+                </div>
+            </div>
+            <small>Products registered in database</small>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card dashboard-stat">
+            <div class="stat-top">
+                <div>
+                    <span class="stat-label">Total Customers</span>
+                    <div class="stat-value">{{ total_pelanggan }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i data-lucide="users"></i>
+                </div>
+            </div>
+            <small>Registered bakery customers</small>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card dashboard-stat">
+            <div class="stat-top">
+                <div>
+                    <span class="stat-label">Total Sales</span>
+                    <div class="stat-value">{{ total_penjualan }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i data-lucide="shopping-cart"></i>
+                </div>
+            </div>
+            <small>Recorded sales transactions</small>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- WELCOME BANNER -->
+<div class="welcome-banner mb-5">
+
+    <div class="welcome-banner-content">
+        <span class="banner-label">BAKED WITH LOVE</span>
+
+        <h2>Freshly baked,<br>made with love.</h2>
+
+        <p>
+            Manage your bakery operations, monitor transactions,
+            and keep everything running smoothly in one place.
+        </p>
+
+        <a href="/products" class="btn btn-brown">
+            Explore Products <span>→</span>
+        </a>
+    </div>
+</div>
+
+
+<!-- QUICK ACCESS -->
+<div class="section-header mb-3">
+    <div>
+        <h4 class="section-heading mb-1">Quick Access</h4>
+        <p class="text-muted mb-0">Navigate to your bakery management pages.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-4">
+        <a href="/products" class="quick-card dashboard-quick-card">
+            <div class="quick-card-top">
+                <div class="quick-icon">01</div>
+                <span class="quick-arrow">↗</span>
+            </div>
+            <h5>Product Management</h5>
+            <p>Manage bakery products, prices, and inventory.</p>
+            <span class="quick-link">Open Page →</span>
+        </a>
+    </div>
+
+    <div class="col-md-4">
+        <a href="/sales" class="quick-card dashboard-quick-card">
+            <div class="quick-card-top">
+                <div class="quick-icon">02</div>
+                <span class="quick-arrow">↗</span>
+            </div>
+            <h5>Sales Management</h5>
+            <p>View and manage customer sales transactions.</p>
+            <span class="quick-link">Open Page →</span>
+        </a>
+    </div>
+
+    <div class="col-md-4">
+        <a href="/analysis" class="quick-card dashboard-quick-card">
+            <div class="quick-card-top">
+                <div class="quick-icon">03</div>
+                <span class="quick-arrow">↗</span>
+            </div>
+            <h5>Data Analysis</h5>
+            <p>Review business data and sales performance.</p>
+            <span class="quick-link">Open Page →</span>
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

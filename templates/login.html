@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sweet Crumb Pastry</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f7f3ec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            color: #4b3427;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 550px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #fffdf9;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(75, 52, 39, 0.10);
+        }
+
+        .login-visual {
+            background: #4b3427;
+            color: #fffdf9;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            width: 300px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: center;
+            margin: 0 auto;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+        }
+
+        .brand-name {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .brand-tagline {
+            color: #d8c3ae;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .visual-message {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        .visual-message h2 {
+            font-size: 34px;
+            line-height: 1.3;
+            font-weight: 700;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .visual-message p {
+            color: #d8c3ae;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 300px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .visual-footer {
+            color: #c7b19d;
+            font-size: 11px;
+        }
+
+        .login-form-section {
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-heading {
+            margin-bottom: 35px;
+        }
+
+        .login-heading span {
+            color: #a17c5c;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .login-heading h2 {
+            font-size: 29px;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #4b3427;
+        }
+
+        .login-heading p {
+            color: #998575;
+            font-size: 13px;
+        }
+
+        .form-label {
+            color: #5e4635;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .form-control {
+            height: 48px;
+            border: 1px solid #e8ddd0;
+            border-radius: 9px;
+            background: #fffdf9;
+            padding: 0 14px;
+            font-size: 13px;
+            color: #4b3427;
+        }
+
+        .form-control:focus {
+            border-color: #987456;
+            box-shadow: 0 0 0 3px rgba(152, 116, 86, .12);
+        }
+
+        .login-button {
+            width: 100%;
+            height: 49px;
+            border: none;
+            border-radius: 9px;
+            background: #4b3427;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 12px;
+            transition: .2s;
+        }
+
+        .login-button:hover {
+            background: #654a37;
+        }
+
+        .login-alert {
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .login-note {
+            text-align: center;
+            margin-top: 25px;
+            color: #a18d7b;
+            font-size: 11px;
+        }
+
+        /* PASSWORD TOGGLE */
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper .form-control {
+            padding-right: 45px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #998575;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .toggle-password:hover {
+            color: #4b3427;
+        }
+
+        .toggle-password svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                max-width: 450px;
+                grid-template-columns: 1fr;
+            }
+
+            .login-visual {
+                min-height: 230px;
+                padding: 30px;
+            }
+
+            .visual-message {
+                margin-top: 25px;
+            }
+
+            .visual-message h2 {
+                font-size: 25px;
+            }
+
+            .visual-footer {
+                display: none;
+            }
+
+            .login-form-section {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <!-- LEFT SECTION -->
+    <div class="login-visual">
+
+        <div>
+            <div class="brand-logo">
+                <img
+                    src="{{ url_for('static', filename='images/logo.png') }}"
+                    alt="Sweet Crumb Pastry Logo"
+                >
+            </div>
+        </div>
+
+        <div class="visual-message">
+            <h2>A little sweetness<br>in every moment.</h2>
+
+            <p>
+                Manage your bakery operations with ease
+                and keep everything running smoothly.
+            </p>
+        </div>
+
+        <div class="visual-footer">
+            © 2026 Sweet Crumb Pastry
+        </div>
+
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="login-form-section">
+
+        <div class="login-heading">
+            <span>ADMINISTRATOR ACCESS</span>
+
+            <h2>Welcome Back!</h2>
+
+            <p>Please sign in to access your dashboard.</p>
+        </div>
+
+        <!-- FLASH MESSAGE -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} login-alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- LOGIN FORM -->
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <div class="mb-4">
+                <label class="form-label">Username</label>
+
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    placeholder="Enter your username"
+                    required
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        name="password"
+                        id="passwordInput"
+                        class="form-control"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        id="togglePassword"
+                        aria-label="Show password">
+
+                        <i data-lucide="eye"></i>
+
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-button">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="login-note">
+            Sweet Crumb Pastry Management System
+        </div>
+
+    </div>
+
+</div>
+
+<!-- LUCIDE ICONS -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<!-- SHOW / HIDE PASSWORD -->
+<script>
+    const passwordInput = document.getElementById("passwordInput");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", function () {
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+
+        togglePassword.innerHTML = isPassword
+            ? '<i data-lucide="eye-off"></i>'
+            : '<i data-lucide="eye"></i>';
+
+        togglePassword.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+
+        lucide.createIcons();
+    });
+
+    lucide.createIcons();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+
+{% extends "base.html" %}
+
+{% block title %}Purchase Details | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header detail-header">
+    <div>
+        <span class="page-eyebrow">TRANSACTION MANAGEMENT</span>
+
+        <h2 class="page-title">Purchase Details</h2>
+
+        <p class="page-subtitle">
+            Detailed information about purchase transaction {{ purchase[0] }}.
+        </p>
+    </div>
+
+    <a href="{{ url_for('purchases') }}"
+       class="btn btn-outline-brown detail-back-btn">
+
+        <i data-lucide="arrow-left"></i>
+        Back to Purchases
+
+    </a>
+</div>
+
+
+<!-- PURCHASE INFORMATION -->
+<div class="detail-info-card">
+
+    <div class="detail-card-heading">
+
+        <div class="detail-heading-icon">
+            <i data-lucide="receipt"></i>
+        </div>
+
+        <div>
+            <h5>Purchase Information</h5>
+            <p>Transaction overview</p>
+        </div>
+
+    </div>
+
+    <div class="detail-info-grid">
+
+        <div class="detail-info-item">
+            <span>Purchase ID</span>
+            <strong>{{ purchase[0] }}</strong>
+        </div>
+
+        <div class="detail-info-item">
+            <span>Date</span>
+            <strong>{{ purchase[1] }}</strong>
+        </div>
+
+        <div class="detail-info-item">
+            <span>Supplier</span>
+            <strong>{{ purchase[2] or '-' }}</strong>
+        </div>
+
+        <div class="detail-info-item">
+            <span>Employee</span>
+            <strong>{{ purchase[5] or '-' }}</strong>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SUPPLIER INFORMATION -->
+<div class="detail-info-card">
+
+    <div class="detail-card-heading">
+
+        <div class="detail-heading-icon">
+            <i data-lucide="truck"></i>
+        </div>
+
+        <div>
+            <h5>Supplier Information</h5>
+            <p>Contact information of the supplier</p>
+        </div>
+
+    </div>
+
+    <div class="detail-info-grid">
+
+        <div class="detail-info-item">
+            <span>Supplier Name</span>
+            <strong>{{ purchase[2] or '-' }}</strong>
+        </div>
+
+        <div class="detail-info-item">
+            <span>Phone Number</span>
+            <strong>{{ purchase[3] or '-' }}</strong>
+        </div>
+
+        <div class="detail-info-item">
+            <span>Address</span>
+            <strong>{{ purchase[4] or '-' }}</strong>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PURCHASED RAW MATERIALS -->
+<div class="detail-table-card">
+
+    <div class="detail-table-heading">
+
+        <div>
+            <h5>Purchased Raw Materials</h5>
+            <p>List of raw materials included in this transaction.</p>
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-custom purchase-detail-table mb-0">
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Material ID</th>
+                    <th>Raw Material</th>
+                    <th>Unit</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for detail in purchase_details %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <span class="product-id">
+                            {{ detail[0] }}
+                        </span>
+                    </td>
+
+                    <td>{{ detail[1] }}</td>
+
+                    <td>{{ detail[2] }}</td>
+
+                    <td>{{ detail[3] }}</td>
+
+                    <td>
+                        Rp {{ "{:,.0f}".format(detail[4]).replace(",", ".") }}
+                    </td>
+
+                    <td class="detail-subtotal">
+                        Rp {{ "{:,.0f}".format(detail[5]).replace(",", ".") }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="detail-empty">
+                        <i data-lucide="inbox"></i>
+                        <p>No purchase details available.</p>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="6">Total Purchase</th>
+
+                    <th>
+                        Rp {{ "{:,.0f}".format(purchase[6]).replace(",", ".") }}
+                    </th>
+                </tr>
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

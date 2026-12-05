@@ -1,0 +1,275 @@
+
+{% extends "base.html" %}
+
+{% block title %}Products | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header">
+    <div>
+        <div class="page-eyebrow">INVENTORY MANAGEMENT</div>
+        <h1 class="page-title">Product Management</h1>
+        <p class="page-subtitle">
+            Manage your bakery products and inventory.
+        </p>
+    </div>
+
+    <button class="btn btn-brown product-add-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#addProductModal">
+        <i data-lucide="plus"></i>
+        Add Product
+    </button>
+</div>
+
+<!-- PRODUCT SUMMARY -->
+<div class="product-summary">
+    <div class="product-summary-info">
+        <div class="product-summary-icon">
+            <i data-lucide="package"></i>
+        </div>
+        <div>
+            <span>Total Products</span>
+            <h3>{{ products|length }}</h3>
+        </div>
+    </div>
+    <span class="product-summary-caption">Registered products</span>
+</div>
+
+<!-- PRODUCT TABLE -->
+    <div class="table-responsive">
+        <table class="table table-custom table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        <span class="product-id">{{ product[0] }}</span>
+                    </td>
+
+                    <td>
+                        <strong class="product-name">{{ product[1] }}</strong>
+                    </td>
+
+                    <td class="product-price">
+                        Rp {{ "{:,.0f}".format(product[2]) }}
+                    </td>
+
+                    <td>
+                        <span class="stock-badge">{{ product[3] }}</span>
+                    </td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline-brown"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editProductModal{{ product[0] }}">
+                                Edit
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteProductModal{{ product[0] }}">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <div class="product-empty">
+                            <i data-lucide="package-open"></i>
+                            <h6>No products found</h6>
+                            <p>Add your first product to get started.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form action="/products/add" method="POST">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title">Add New Product</h5>
+                        <p class="modal-subtitle">Enter the details of your new product.</p>
+                    </div>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Product ID</label>
+                        <input type="text" name="id_produk"
+                               class="form-control" placeholder="Example: P009" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="nama_produk"
+                               class="form-control" placeholder="Enter product name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Price (Rp)</label>
+                        <input type="number" name="harga"
+                               class="form-control" min="0" placeholder="Enter product price" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Stock</label>
+                        <input type="number" name="stok"
+                               class="form-control" min="0" placeholder="Enter stock quantity" required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-brown"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-brown">
+                        Save Product
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- EDIT AND DELETE MODALS -->
+{% for product in products %}
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editProductModal{{ product[0] }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form action="/products/update/{{ product[0] }}" method="POST">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title">Edit Product</h5>
+                        <p class="modal-subtitle">Update your product information.</p>
+                    </div>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Product ID</label>
+                        <input type="text" class="form-control"
+                               value="{{ product[0] }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="nama_produk"
+                               class="form-control"
+                               value="{{ product[1] }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Price (Rp)</label>
+                        <input type="number" name="harga"
+                               class="form-control"
+                               value="{{ product[2] }}" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Stock</label>
+                        <input type="number" name="stok"
+                               class="form-control"
+                               value="{{ product[3] }}" min="0" required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-brown"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-brown">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteProductModal{{ product[0] }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form action="/products/delete/{{ product[0] }}" method="POST">
+
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title">Delete Product</h5>
+                        <p class="modal-subtitle">Confirm your deletion request.</p>
+                    </div>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    Are you sure you want to delete
+                    <strong>{{ product[1] }}</strong>?
+                    This action cannot be undone.
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-brown"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-danger">
+                        Delete Product
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endfor %}
+
+{% endblock %}

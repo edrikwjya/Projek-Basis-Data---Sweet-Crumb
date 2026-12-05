@@ -1,0 +1,299 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Sales | Sweet Crumb Pastry{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="product-header edit-sales-header">
+    <div>
+        <span class="page-eyebrow">TRANSACTION MANAGEMENT</span>
+        <h2 class="page-title">Edit Sales</h2>
+        <p class="page-subtitle">
+            Update sales transaction {{ transaction[0] }}.
+        </p>
+    </div>
+
+    <a href="{{ url_for('sales') }}" class="btn btn-outline-brown edit-sales-back-btn">
+        <i data-lucide="arrow-left"></i>
+        Back to Sales
+    </a>
+</div>
+
+<form action="{{ url_for('update_sale', id_penjualan=transaction[0]) }}"
+      method="POST">
+
+    <!-- SALES INFORMATION -->
+    <div class="edit-sales-card">
+
+        <div class="edit-sales-heading">
+            <div class="edit-sales-icon">
+                <i data-lucide="receipt"></i>
+            </div>
+            <div>
+                <h5>Sales Information</h5>
+                <p>Update customer and employee information.</p>
+            </div>
+        </div>
+
+        <div class="edit-sales-grid">
+
+            <div class="edit-sales-field">
+                <label class="form-label">Sales ID</label>
+                <input type="text"
+                       class="form-control"
+                       value="{{ transaction[0] }}"
+                       readonly>
+            </div>
+
+            <div class="edit-sales-field">
+                <label class="form-label">Customer</label>
+                <select name="id_pelanggan" class="form-select" required>
+                    {% for customer in customers %}
+                    <option value="{{ customer[0] }}"
+                        {% if customer[0] == transaction[2] %}selected{% endif %}>
+                        {{ customer[1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="edit-sales-field">
+                <label class="form-label">Employee</label>
+                <select name="id_karyawan" class="form-select" required>
+                    {% for employee in employees %}
+                    <option value="{{ employee[0] }}"
+                        {% if employee[0] == transaction[3] %}selected{% endif %}>
+                        {{ employee[1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="edit-sales-field">
+                <label class="form-label">Payment Method</label>
+                <select name="metode_bayar" class="form-select" required>
+                    <option value="Tunai" {% if transaction[4] == 'Tunai' %}selected{% endif %}>Tunai</option>
+                    <option value="QRIS" {% if transaction[4] == 'QRIS' %}selected{% endif %}>QRIS</option>
+                    <option value="Transfer" {% if transaction[4] == 'Transfer' %}selected{% endif %}>Transfer</option>
+                </select>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PRODUCT DETAILS -->
+    <div class="edit-sales-card">
+
+        <div class="edit-sales-heading">
+            <div class="edit-sales-icon">
+                <i data-lucide="shopping-bag"></i>
+            </div>
+            <div>
+                <h5>Product Details</h5>
+                <p>Manage the products and quantities in this transaction.</p>
+            </div>
+        </div>
+
+        <div id="editSaleItemsContainer">
+
+            {% if details %}
+                {% for detail in details %}
+                <div class="edit-sale-item edit-sales-grid">
+
+                    <div class="edit-sales-field">
+                        <label class="form-label">Product</label>
+                        <select name="id_produk[]" class="form-select" required>
+                            <option value="">Select Product</option>
+                            {% for product in products %}
+                            <option value="{{ product[0] }}"
+                                {% if product[0] == detail[0] %}selected{% endif %}>
+                                {{ product[1] }} - Rp{{ "{:,.0f}".format(product[2]) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="edit-sales-field">
+                        <label class="form-label">Quantity</label>
+                        <input type="number"
+                               name="jumlah[]"
+                               class="form-control"
+                               min="1"
+                               value="{{ detail[1] }}"
+                               required>
+                    </div>
+
+                    <div class="edit-sales-field edit-sale-remove-field">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button"
+                                class="btn btn-outline-danger remove-edit-sale-item"
+                                {% if loop.first and loop.length == 1 %}disabled{% endif %}>
+                            <i data-lucide="trash-2"></i>
+                            Remove
+                        </button>
+                    </div>
+
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="edit-sale-item edit-sales-grid">
+
+                    <div class="edit-sales-field">
+                        <label class="form-label">Product</label>
+                        <select name="id_produk[]" class="form-select" required>
+                            <option value="">Select Product</option>
+                            {% for product in products %}
+                            <option value="{{ product[0] }}">
+                                {{ product[1] }} - Rp{{ "{:,.0f}".format(product[2]) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="edit-sales-field">
+                        <label class="form-label">Quantity</label>
+                        <input type="number"
+                               name="jumlah[]"
+                               class="form-control"
+                               min="1"
+                               value="1"
+                               required>
+                    </div>
+
+                    <div class="edit-sales-field edit-sale-remove-field">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button"
+                                class="btn btn-outline-danger remove-edit-sale-item"
+                                disabled>
+                            <i data-lucide="trash-2"></i>
+                            Remove
+                        </button>
+                    </div>
+
+                </div>
+            {% endif %}
+
+        </div>
+
+        <div class="mt-3">
+            <button type="button"
+                    class="btn btn-outline-brown"
+                    id="addEditSaleItem">
+                <i data-lucide="plus"></i>
+                Add Product
+            </button>
+        </div>
+
+    </div>
+
+    <!-- FORM ACTIONS -->
+    <div class="edit-sales-actions">
+
+        <a href="{{ url_for('sales') }}" class="btn btn-outline-brown">
+            Cancel
+        </a>
+
+        <button type="submit" class="btn btn-update-sales">
+            <i data-lucide="save"></i>
+            Save Changes
+        </button>
+
+    </div>
+
+</form>
+
+<!-- PRODUCT ROW TEMPLATE -->
+<template id="editSaleItemTemplate">
+    <div class="edit-sale-item edit-sales-grid">
+
+        <div class="edit-sales-field">
+            <label class="form-label">Product</label>
+            <select name="id_produk[]" class="form-select" required>
+                <option value="">Select Product</option>
+                {% for product in products %}
+                <option value="{{ product[0] }}">
+                    {{ product[1] }} - Rp{{ "{:,.0f}".format(product[2]) }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="edit-sales-field">
+            <label class="form-label">Quantity</label>
+            <input type="number"
+                   name="jumlah[]"
+                   class="form-control"
+                   min="1"
+                   value="1"
+                   required>
+        </div>
+
+        <div class="edit-sales-field edit-sale-remove-field">
+            <label class="form-label">&nbsp;</label>
+            <button type="button"
+                    class="btn btn-outline-danger remove-edit-sale-item">
+                <i data-lucide="trash-2"></i>
+                Remove
+            </button>
+        </div>
+
+    </div>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById("editSaleItemsContainer");
+    const addButton = document.getElementById("addEditSaleItem");
+    const template = document.getElementById("editSaleItemTemplate");
+
+    function updateRemoveButtons() {
+        const rows = container.querySelectorAll(".edit-sale-item");
+
+        rows.forEach(function (row) {
+            const removeButton = row.querySelector(".remove-edit-sale-item");
+
+            if (removeButton) {
+                removeButton.disabled = rows.length === 1;
+            }
+        });
+    }
+
+    addButton.addEventListener("click", function () {
+        const newRow = template.content.cloneNode(true);
+
+        container.appendChild(newRow);
+
+        updateRemoveButtons();
+
+        if (typeof lucide !== "undefined") {
+            lucide.createIcons();
+        }
+    });
+
+    container.addEventListener("click", function (event) {
+        const removeButton = event.target.closest(".remove-edit-sale-item");
+
+        if (!removeButton) return;
+
+        const rows = container.querySelectorAll(".edit-sale-item");
+
+        if (rows.length > 1) {
+            removeButton.closest(".edit-sale-item").remove();
+        }
+
+        updateRemoveButtons();
+    });
+
+    updateRemoveButtons();
+
+    if (typeof lucide !== "undefined") {
+        lucide.createIcons();
+    }
+
+});
+</script>
+
+{% endblock %}
